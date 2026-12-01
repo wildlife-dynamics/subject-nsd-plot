@@ -12,3 +12,22 @@ studio-run:
         name: MEP-DEV
     subjectgroup_observations:
       subject_group_name: elephants
+
+sample-er:
+  name: Sample EarthRanger
+  description: >-
+    Live run against the local Sample EarthRanger (Africa scenario): the three Laikipia giraffes
+    over six months, one line per subject in its EarthRanger colour.
+  mock_io: false
+  local_only: true
+  params:
+    workflow_details:
+      name: Giraffe NSD
+    time_range:
+      since: '2025-03-01T00:00:00'
+      until: '2025-08-31T23:59:59'
+    er_connection:
+      data_source:
+        name: Sample EarthRanger
+    subjectgroup_observations:
+      subject_group_name: Giraffes
