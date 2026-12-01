@@ -156,7 +156,7 @@ workflow:
     - fixtime
     - junk_status
 
-- name: Relocations To Trajectory
+- name: Trajectory Segment Filter
   id: to_trajectory
   task: relocations_to_trajectory
   partial:
