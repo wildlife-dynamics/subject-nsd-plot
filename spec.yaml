@@ -1,16 +1,53 @@
 id: subject_nsd_plot
+
+metadata:
+  name: Subject NSD Plot
+  description: >-
+    Plots Net Squared Displacement (NSD) over time for each subject in an EarthRanger
+    subject group, chosen from a drop-down of the connected site's subject groups, with
+    one line per subject in its EarthRanger colour, on an interactive dashboard with one
+    view per subject or one for the whole group.
+  maintainers:
+    - name: Tevin Temu
+      email: tevin@wildlifedynamics.com
+      role: owner
+  outputs:
+    - name: NSD Dashboard
+      type: dashboard
+      description: >-
+        An interactive NSD-over-time plot, one view per subject or one for the whole
+        subject group.
+      indicators:
+        - name: Net squared displacement
+    - name: NSD Plot
+      type: plot
+      description: >-
+        Each subject's NSD (km²) over time as a line in the subject's EarthRanger colour,
+        with monthly ticks.
+      indicators:
+        - name: Net squared displacement
+    - name: Movement Data
+      type: file
+      description: >-
+        The subject group's trajectory segments with NSD per segment (GeoParquet).
+      indicators:
+        - name: Net squared displacement
+  license: BSD-3-Clause
+  repository: https://github.com/wildlife-dynamics/subject-nsd-plot
+  documentation: https://github.com/wildlife-dynamics/subject-nsd-plot#readme
+  readme: README.md
+  keywords: [movement, nsd, net-squared-displacement, displacement, trajectories, earthranger]
+  thumbnail: resources/thumbnail.png
+
 requirements:
 - name: ecoscope-platform
-  version: ==2.25.3
+  version: ==2.42.1
   channel: https://repo.prefix.dev/ecoscope-workflows/
 
 - name: ecoscope-workflows-ext-custom
-  version: ==0.1.4
+  version: ==0.2.3
   channel: https://repo.prefix.dev/ecoscope-workflows-custom/
 
-- name: ecoscope-workflows-ext-ste
-  version: ==0.0.34
-  channel: https://repo.prefix.dev/ecoscope-workflows-custom/
 - name: pydeck
   version: ==0.9.2
   channel: conda-forge
@@ -124,6 +161,8 @@ workflow:
   task: relocations_to_trajectory
   partial:
     relocations: ${{ workflow.relocations.return }}
+    # Per-subtype filter overrides (platform 2.42) aren't offered here; one filter for all.
+    trajectory_segment_filter_overrides: null
 
 # Index by any chosen time grouper before segment_start is renamed.
 - name: Add Temporal Index
@@ -159,17 +198,19 @@ workflow:
     - geoparquet
     sanitize: true
     filename_prefix: trajectories
+    columns: null  # all columns
 
 - name: Persist Relocations
   id: persist_relocations
   task: ecoscope.platform.tasks.io.persist_df_wrapper
   partial:
     root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
-    df: ${{ workflow.to_trajectory.return }}
+    df: ${{ workflow.relocations.return }}
     filetypes:
     - geoparquet
     filename_prefix: relocations
     sanitize: true
+    columns: null  # all columns
 
 - name: Split Groups
   id: groups
@@ -184,6 +225,8 @@ workflow:
   partial:
     column: extra__hex
     new_column: rgba_colors
+    # Subjects with no colour in EarthRanger get grey instead of failing the run.
+    missing_hex: '#808080'
   mapvalues:
     argnames: df 
     argvalues: ${{ workflow.groups.return }}
@@ -212,6 +255,8 @@ workflow:
       color_col: rgba_colors
     group_by: extra__name
     tickformat: '%b-%Y'
+    # Persist Text and the plot widget below take the HTML string.
+    output_type: html
   mapvalues:
     argnames:
     - dataframe

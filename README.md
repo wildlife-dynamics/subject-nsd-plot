@@ -3,6 +3,8 @@
 Plots Net Squared Displacement (NSD) over time for each subject in an EarthRanger subject group,
 chosen from a drop-down of the connected site's subject groups.
 
+![NSD plot of three giraffes, one line per subject in its EarthRanger colour (Sample EarthRanger data)](resources/thumbnail.png)
+
 ## What it does
 
 | Step | What it does |
