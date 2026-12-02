@@ -24,23 +24,19 @@
       "additionalProperties": false,
       "properties": {
         "since": {
+          "description": "The start time",
           "format": "date-time",
           "title": "Since",
-          "type": "string",
-          "description": "The start time"
+          "type": "string"
         },
         "until": {
+          "description": "The end time",
           "format": "date-time",
           "title": "Until",
-          "type": "string",
-          "description": "The end time"
+          "type": "string"
         },
         "timezone": {
-          "allOf": [
-            {
-              "$ref": "#/$defs/TimezoneInfo"
-            }
-          ],
+          "$ref": "#/$defs/TimezoneInfo",
           "default": null,
           "title": "Timezone"
         }
@@ -58,8 +54,8 @@
       "properties": {
         "data_source": {
           "$ref": "#/$defs/EarthRangerConnection",
-          "title": "",
-          "description": "Select one of your configured data sources."
+          "description": "Select one of your configured data sources.",
+          "title": ""
         }
       },
       "required": [
@@ -73,6 +69,7 @@
       "properties": {
         "groupers": {
           "default": null,
+          "description": "Add a Subject Name entry to split the dashboard into one view per subject. Leave it empty to show all subjects in a single view.",
           "items": {
             "anyOf": [
               {
@@ -99,8 +96,7 @@
             "title": "Group by"
           },
           "title": "Group by",
-          "type": "array",
-          "description": "Add a Subject Name entry to split the dashboard into one view per subject. Leave it empty to show all subjects in a single view."
+          "type": "array"
         }
       },
       "type": "object",
@@ -135,27 +131,23 @@
       "additionalProperties": false,
       "properties": {
         "trajectory_segment_filter": {
-          "allOf": [
-            {
-              "$ref": "#/$defs/TrajectorySegmentFilter"
-            }
-          ],
+          "$ref": "#/$defs/TrajectorySegmentFilter",
           "default": {
             "min_length_meters": 0.001,
-            "max_length_meters": 100000,
-            "min_time_secs": 1,
-            "max_time_secs": 172800,
+            "max_length_meters": 100000.0,
+            "min_time_secs": 1.0,
+            "max_time_secs": 172800.0,
             "min_speed_kmhr": 0.01,
-            "max_speed_kmhr": 500
+            "max_speed_kmhr": 500.0
           },
-          "title": " ",
           "description": "Filter track data by setting limits on track segment length, duration, and speed. Segments outside these bounds are removed, reducing noise and to focus on meaningful movement patterns.",
-          "ecoscope:advanced": true
+          "ecoscope:advanced": true,
+          "title": " "
         }
       },
       "required": [],
       "type": "object",
-      "title": "Relocations To Trajectory"
+      "title": "Trajectory Segment Filter"
     }
   },
   "$defs": {

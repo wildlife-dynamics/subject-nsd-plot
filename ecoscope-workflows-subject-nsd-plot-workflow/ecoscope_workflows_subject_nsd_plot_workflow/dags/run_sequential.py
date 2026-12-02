@@ -29,7 +29,7 @@ from ecoscope.platform.tasks.transformation import (
     add_temporal_index as add_temporal_index,
 )
 from ecoscope.platform.tasks.transformation import map_columns as map_columns
-from ecoscope_workflows_ext_ste.tasks.transformation import (
+from ecoscope_workflows_ext_custom.tasks.transformation import (
     add_rgba_from_hex as add_rgba_from_hex,
 )
 from wt_contracts import validate as _validate
@@ -185,7 +185,11 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(relocations=relocations, **(params.get("to_trajectory") or {}))
+        .partial(
+            relocations=relocations,
+            trajectory_segment_filter_overrides=None,
+            **(params.get("to_trajectory") or {}),
+        )
         .call()
     )
 
@@ -254,6 +258,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             filetypes=["geoparquet"],
             sanitize=True,
             filename_prefix="trajectories",
+            columns=None,
             **(params.get("persist_trajectories") or {}),
         )
         .call()
@@ -273,10 +278,11 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            df=to_trajectory,
+            df=relocations,
             filetypes=["geoparquet"],
             filename_prefix="relocations",
             sanitize=True,
+            columns=None,
             **(params.get("persist_relocations") or {}),
         )
         .call()
@@ -313,6 +319,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .partial(
             column="extra__hex",
             new_column="rgba_colors",
+            missing_hex="#808080",
             **(params.get("hex_to_rgba") or {}),
         )
         .mapvalues(argnames=["df"], argvalues=groups)
@@ -353,6 +360,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             group_by="extra__name",
             tickformat="%b-%Y",
+            output_type="html",
             **(params.get("ecoplot") or {}),
         )
         .mapvalues(argnames=["dataframe"], argvalues=hex_to_rgba)
