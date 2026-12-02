@@ -12,3 +12,22 @@ studio-run:
         name: MEP-DEV
     subjectgroup_observations:
       subject_group_name: elephants
+
+wildlife-dynamics:
+  name: Wildlife Dynamics
+  description: >-
+    Live run against the Wildlife Dynamics EarthRanger (wildlifedynamics.pamdas.org): the Martial
+    Eagles over three months (June to August 2026), one line per subject in its EarthRanger colour.
+  mock_io: false
+  local_only: true
+  params:
+    workflow_details:
+      name: Martial Eagle NSD
+    time_range:
+      since: '2026-06-01T00:00:00'
+      until: '2026-08-31T23:59:59'
+    er_connection:
+      data_source:
+        name: Wildlife Dynamics
+    subjectgroup_observations:
+      subject_group_name: Martial Eagles
