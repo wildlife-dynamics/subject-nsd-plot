@@ -38,6 +38,8 @@ metadata:
   readme: README.md
   keywords: [movement, nsd, net-squared-displacement, displacement, trajectories, earthranger]
   thumbnail: resources/thumbnail.png
+  preview_images:
+    - resources/preview-overview.png
 
 requirements:
 - name: ecoscope-platform
